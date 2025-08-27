@@ -1,0 +1,12 @@
+[Unit]
+Description=Snort 3 DPI
+After=network.target
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/local/bin/snort -c /usr/local/etc/snort/snort.lua -i any -A alert_json -l /var/log/snort
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

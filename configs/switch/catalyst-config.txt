@@ -1,0 +1,59 @@
+! Cisco Catalyst 9300X Configuration for Hybrid DPI Architecture
+! Project: Cost-Efficient Deep Packet Inspection for SMEs
+! Replace placeholder values with your actual configuration
+
+hostname DPI-SWITCH
+
+! Enable IP routing
+ip routing
+
+! Configure VLANs
+vlan 105
+ name WAN-UPLINK
+vlan 3
+ name LAN-USERS
+
+! Configure SVI for WAN connectivity
+interface Vlan105
+ ip address dhcp
+ no shutdown
+
+! Configure physical interfaces
+interface TwentyFiveGigE1/0/10
+ description "Connection to ISP"
+ switchport mode access
+ switchport access vlan 105
+
+! Policy-Based Routing Configuration
+ip access-list extended DPI-Whitelist
+ 10 permit ip any any dscp af41
+
+route-map DPI-route-map permit 10
+ match ip address DPI-Whitelist
+ set ip next-hop <ISP_GATEWAY_IP>
+
+! IPSec VPN Configuration
+crypto ikev2 keyring CLOUD-KEYRING
+ peer CLOUD-PEER
+  address <CLOUD_PUBLIC_IP>
+  pre-shared-key <YOUR_PSK>
+
+crypto ikev2 proposal CLOUD-PROPOSAL
+ encryption aes-cbc-256
+ integrity sha256
+ group 14
+
+interface Tunnel10
+ ip address <TUNNEL_LOCAL_IP> 255.255.255.255
+ tunnel source Vlan105
+ tunnel destination <CLOUD_PUBLIC_IP>
+ tunnel mode ipsec ipv4
+ no shutdown
+
+! Management
+username <ADMIN_USER> privilege 15 secret <ADMIN_PASSWORD>
+enable secret <ENABLE_PASSWORD>
+
+! Save configuration
+end
+write memory

@@ -1,0 +1,14 @@
+[Unit]
+Description=DPI Security Dashboard
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/dpi-dashboard
+Environment="PATH=/opt/dpi-dashboard/venv/bin"
+ExecStart=/opt/dpi-dashboard/venv/bin/gunicorn --bind 127.0.0.1:5000 app:app
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=Live Log Generator for DPI Dashboard
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+ExecStart=/usr/bin/python3 /opt/scripts/live-log-generator.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
